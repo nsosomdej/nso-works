@@ -8,28 +8,28 @@ ROUTES.home = function (page) {
     var todo = d.myEntries.filter(function (e) { return /^(RECOMMENDED|PREPARING|RET_|APPROVED)/.test(e.status) || (e.status === 'SENT' && (!e.result || e.result === 'รอประกาศผล')); });
     var ret = d.mine.filter(function (w) { return /^RET_/.test(w.status); });
     var inb = d.inbox.works + d.inbox.entries + d.inbox.ack + d.inbox.unconfirmed;
-    var h = pageHead('สวัสดี ' + esc(u.name.split(' ')[0]), esc(u.roleLabel) + ' · ' + esc(u.unitName) + ' · ปีงบประมาณ ' + d.fy, '<a class="btn pri" href="#/new">➕ ลงทะเบียนผลงานใหม่</a>');
-    if (d.needEmail) h += '<div class="note warn">⚠️ ท่านยังไม่มีอีเมลในระบบ — <a href="#/me"><b>ตั้งอีเมล</b></a> เพื่อรับแจ้งผลการพิจารณาและคำแนะนำให้ส่งผลงาน (จำเป็นก่อนส่งผลงาน)</div>';
+    var h = pageHead('สวัสดี ' + esc(u.name.split(' ')[0]), esc(u.roleLabel) + ' · ' + esc(u.unitName) + ' · ปีงบประมาณ ' + d.fy, '<a class="btn pri" href="#/new"><i class="bi bi-plus-lg"></i> ลงทะเบียนผลงานใหม่</a>');
+    if (d.needEmail) h += '<div class="note warn">ท่านยังไม่มีอีเมลในระบบ — <a href="#/me"><b>ตั้งอีเมล</b></a> เพื่อรับแจ้งผลการพิจารณาและคำแนะนำให้ส่งผลงาน (จำเป็นก่อนส่งผลงาน)</div>';
     h += '<div class="grid g4 mb">';
     d.unitKpi.forEach(function (k) {
-      h += '<div class="stat brand"><div class="k">KPI หน่วยงาน · ' + esc(k.name) + '</div><div class="v">' + k.registered + ' <small style="font-size:.9rem;font-weight:500">ผลงานขึ้นทะเบียน</small></div><div class="d">' + (k.kpi ? (k.met ? '✓ ผ่านเกณฑ์ ≥ ' + S.boot.settings.KPI_MIN + ' เรื่อง/ปีงบ' : 'ยังไม่ผ่าน · ต้องมี ≥ ' + S.boot.settings.KPI_MIN + ' เรื่อง') : 'หน่วยนี้ไม่นับ KPI') + '</div><div class="kpibar"><i style="width:' + Math.min(100, k.registered / Math.max(1, S.boot.settings.KPI_MIN) * 100) + '%"></i></div></div>';
+      h += '<div class="stat brand"><i class="bi bi-bullseye sic"></i><div class="k">KPI หน่วยงาน · ' + esc(k.name) + '</div><div class="v">' + k.registered + ' <small style="font-size:.9rem;font-weight:500">ผลงานขึ้นทะเบียน</small></div><div class="d">' + (k.kpi ? (k.met ? 'ผ่านเกณฑ์ ≥ ' + S.boot.settings.KPI_MIN + ' เรื่อง/ปีงบ' : 'ยังไม่ผ่าน · ต้องมี ≥ ' + S.boot.settings.KPI_MIN + ' เรื่อง') : 'หน่วยนี้ไม่นับ KPI') + '</div><div class="kpibar"><i style="width:' + Math.min(100, k.registered / Math.max(1, S.boot.settings.KPI_MIN) * 100) + '%"></i></div></div>';
     });
-    h += '<div class="stat"><div class="k">ผลงานของฉัน</div><div class="v">' + d.mine.length + '</div><div class="d">ขึ้นทะเบียน ' + st.reg + ' · รอพิจารณา ' + st.pending + ' · ร่าง ' + st.draft + '</div></div>';
-    if (u.canReview) h += '<a class="stat" href="#/inbox" style="text-decoration:none;color:inherit"><div class="k">รอท่านพิจารณา</div><div class="v" style="color:' + (inb ? 'var(--red)' : 'inherit') + '">' + inb + '</div><div class="d">ผลงาน ' + d.inbox.works + ' · ส่งประกวด ' + d.inbox.entries + (u.isComm ? ' · รับทราบ ' + d.inbox.ack + ' · ผลรอยืนยัน ' + d.inbox.unconfirmed : '') + '</div></a>';
+    h += '<div class="stat"><i class="bi bi-folder2 sic"></i><div class="k">ผลงานของฉัน</div><div class="v">' + d.mine.length + '</div><div class="d">ขึ้นทะเบียน ' + st.reg + ' · รอพิจารณา ' + st.pending + ' · ร่าง ' + st.draft + '</div></div>';
+    if (u.canReview) h += '<a class="stat" href="#/inbox" style="text-decoration:none;color:inherit"><i class="bi bi-inboxes sic"></i><div class="k">รอท่านพิจารณา</div><div class="v" style="color:' + (inb ? 'var(--bad)' : 'inherit') + '">' + inb + '</div><div class="d">ผลงาน ' + d.inbox.works + ' · ส่งประกวด ' + d.inbox.entries + (u.isComm ? ' · รับทราบ ' + d.inbox.ack + ' · ผลรอยืนยัน ' + d.inbox.unconfirmed : '') + '</div></a>';
     h += '</div><div class="grid g-side"><div>';
     if (ret.length || todo.length) {
-      h += '<div class="card actbox"><h3>📌 สิ่งที่ต้องทำ</h3><div class="list">';
+      h += '<div class="card actbox"><h3>สิ่งที่ต้องทำ</h3><div class="list">';
       ret.forEach(function (w) { h += '<div class="item" onclick="go(\'work/' + w.id + '\')"><div class="grow"><div class="t">' + esc(w.title) + '</div><div class="m">' + stPill(w.status, w.statusName) + ' แก้ไขแล้วกดส่งอีกครั้ง</div></div></div>'; });
       todo.forEach(function (e) {
         var what = e.status === 'RECOMMENDED' ? 'คณะกรรมการแนะนำให้ส่ง — ตอบรับ/ไม่ส่ง' : e.status === 'PREPARING' ? 'เตรียมไฟล์และกดส่ง' + (e.internalDue ? ' ภายใน ' + thDate(e.internalDue) : '') : /^RET/.test(e.status) ? 'ถูกส่งคืน — แก้ไขแล้วส่งใหม่' : e.status === 'APPROVED' ? 'รับรองแล้ว — ส่งถึงผู้จัด แล้วกด "ส่งเวทีแล้ว"' : 'บันทึกผลเมื่อประกาศผล';
-        h += '<div class="item" onclick="go(\'entry/' + e.id + '\')"><div class="grow"><div class="t">🏆 ' + esc(e.eventName) + '</div><div class="m">' + esc(e.title) + '</div><div class="m">' + stPill(e.status, e.statusName) + ' ' + what + '</div></div></div>';
+        h += '<div class="item" onclick="go(\'entry/' + e.id + '\')"><div class="grow"><div class="t">' + esc(e.eventName) + '</div><div class="m">' + esc(e.title) + '</div><div class="m">' + stPill(e.status, e.statusName) + ' ' + what + '</div></div></div>';
       });
       h += '</div></div>';
     }
-    h += '<div class="card"><div class="sp"><h3>ผลงานล่าสุดของฉัน</h3><a href="#/works" class="small">ดูทั้งหมด</a></div>' + (d.mine.length ? '<div class="list">' + d.mine.slice(0, 6).map(workItem).join('') + '</div>' : emptyBox('📝', 'ยังไม่มีผลงาน — เริ่มลงทะเบียนแนวคิดผลงานแรกของท่าน', '<a class="btn pri" href="#/new">ลงทะเบียนผลงาน</a>')) + '</div></div>';
-    h += '<div><div class="card"><div class="sp"><h3>🏆 กิจกรรมที่เปิดรับ</h3><a href="#/events" class="small">ทั้งหมด</a></div>' + (d.openEvents.length ? '<div class="list">' + d.openEvents.map(function (e) {
+    h += '<div class="card"><div class="sp"><h3>ผลงานล่าสุดของฉัน</h3><a href="#/works" class="small">ดูทั้งหมด</a></div>' + (d.mine.length ? '<div class="list">' + d.mine.slice(0, 6).map(workItem).join('') + '</div>' : emptyBox('journal-plus', 'ยังไม่มีผลงาน — เริ่มลงทะเบียนแนวคิดผลงานแรกของท่าน', '<a class="btn pri" href="#/new">ลงทะเบียนผลงาน</a>')) + '</div></div>';
+    h += '<div><div class="card"><div class="sp"><h3>กิจกรรมที่เปิดรับ</h3><a href="#/events" class="small">ทั้งหมด</a></div>' + (d.openEvents.length ? '<div class="list">' + d.openEvents.map(function (e) {
       return '<div class="item" onclick="go(\'event/' + e.id + '\')"><div class="grow"><div class="t">' + esc(e.name) + '</div><div class="m"><span>' + esc(e.level || e.scope) + '</span>' + (e.internalDue ? '<span>ส่งภายในฝ่าย ' + thDate(e.internalDue) + '</span>' : '') + '</div></div></div>';
-    }).join('') + '</div>' : emptyBox('🗓️', 'ยังไม่มีกิจกรรมที่เปิดรับ')) + '</div>' +
+    }).join('') + '</div>' : emptyBox('calendar-event', 'ยังไม่มีกิจกรรมที่เปิดรับ')) + '</div>' +
       '<div class="card"><h3>ขั้นตอนของระบบ</h3><ol class="small" style="padding-left:18px;margin:0;line-height:1.9"><li>ลงทะเบียนผลงาน กรอก 12 หัวข้อ แนบไฟล์</li><li>หัวหน้าหอ → ผู้ตรวจการ → คณะกรรมการ รับรอง</li><li>ได้เลขทะเบียน เก็บเข้าคลังของฝ่าย</li><li>รับคำแนะนำให้ส่งประกวด ทางอีเมล</li><li>เตรียมไฟล์ตามเกณฑ์ ส่งผ่านสายรับรอง แล้วบันทึกผล</li></ol></div></div></div>';
     page.innerHTML = h;
   }).catch(function (e) { page.innerHTML = '<div class="note bad">' + esc(e.message) + '</div>'; });
@@ -43,12 +43,12 @@ function workItem(w) {
 ROUTES.works = function (page, args) {
   var u = S.boot.user, scope = args[0] === 'manage' ? 'manage' : 'mine', filt = args[1] || '';
   var f = { '': 'ทั้งหมด', DRAFT: 'ร่าง', PENDING: 'ระหว่างพิจารณา', RET: 'ส่งคืนแก้ไข', REGISTERED: 'ขึ้นทะเบียนแล้ว', WITHDRAWN: 'ถอนเรื่อง' };
-  page.innerHTML = pageHead(scope === 'mine' ? 'ผลงานของฉัน' : 'ผลงานในความรับผิดชอบ', scope === 'mine' ? 'ผลงานที่ท่านเป็นเจ้าของหรือสมาชิกทีม' : 'ผลงานของหน่วยงาน/สายที่ท่านดูแล', '<a class="btn pri" href="#/new">➕ ลงทะเบียนผลงาน</a>') +
+  page.innerHTML = pageHead(scope === 'mine' ? 'ผลงานของฉัน' : 'ผลงานในความรับผิดชอบ', scope === 'mine' ? 'ผลงานที่ท่านเป็นเจ้าของหรือสมาชิกทีม' : 'ผลงานของหน่วยงาน/สายที่ท่านดูแล', '<a class="btn pri" href="#/new"><i class="bi bi-plus-lg"></i> ลงทะเบียนผลงาน</a>') +
     ((u.canReview || u.isViewer) ? '<div class="gap mb"><a class="btn sm ' + (scope === 'mine' ? 'pri' : '') + '" href="#/works">ของฉัน</a><a class="btn sm ' + (scope === 'manage' ? 'pri' : '') + '" href="#/works/manage">หน่วยงานที่ดูแล</a></div>' : '') +
     '<div class="tabs">' + Object.keys(f).map(function (k) { return '<button class="' + (k === filt ? 'on' : '') + '" data-f="' + k + '">' + f[k] + '</button>'; }).join('') + '</div><div id="wl">' + loading() + '</div>';
   $$('.tabs button', page).forEach(function (b) { b.onclick = function () { go('works/' + scope + '/' + b.dataset.f); }; });
   api('worksList', { scope: scope, status: filt }).then(function (d) {
-    $('#wl').innerHTML = d.rows.length ? '<div class="card"><div class="list">' + d.rows.map(workItem).join('') + '</div></div>' : '<div class="card">' + emptyBox('📂', 'ไม่มีผลงานในหมวดนี้') + '</div>';
+    $('#wl').innerHTML = d.rows.length ? '<div class="card"><div class="list">' + d.rows.map(workItem).join('') + '</div></div>' : '<div class="card">' + emptyBox('folder2-open', 'ไม่มีผลงานในหมวดนี้') + '</div>';
   }).catch(function (e) { $('#wl').innerHTML = '<div class="note bad">' + esc(e.message) + '</div>'; });
 };
 
@@ -98,9 +98,9 @@ function workEditor(page, id) {
       '<div class="grid g3">' + S.boot.forms.COMMON.slice(0, 3).map(function (f) { return fieldHtml(f, D[f.k]); }).join('') + '</div>' + S.boot.forms.COMMON.slice(3).map(function (f) { return fieldHtml(f, D[f.k]); }).join('') + '</div>';
     h += '<div class="card" id="e-form"></div>';
     h += '<div class="card"><h3>11. รายชื่อผู้พัฒนา/สมาชิกทีม<span class="req" style="color:var(--red)">*</span></h3><p class="hint small muted">ลำดับแรกคือเจ้าของผลงานหลัก (ชื่อบนประกาศนียบัตร) · ค้นหาจากทะเบียนบุคลากร หรือเพิ่มบุคคลภายนอก</p><div id="e-mem"></div>' +
-      '<div class="grid g2 mt"><div class="dd"><input type="search" id="e-ms" placeholder="🔎 ค้นหาด้วยชื่อหรือรหัสบุคลากร"><div class="menu hide"></div></div><button class="btn" id="e-ext" type="button">+ เพิ่มบุคคลภายนอก/ไม่อยู่ในทะเบียน</button></div></div>';
+      '<div class="grid g2 mt"><div class="dd"><input type="search" id="e-ms" placeholder="ค้นหาด้วยชื่อหรือรหัสบุคลากร"><div class="menu hide"></div></div><button class="btn" id="e-ext" type="button">+ เพิ่มบุคคลภายนอก/ไม่อยู่ในทะเบียน</button></div></div>';
     h += '<div class="card"><h3>ไฟล์ ภาพ วิดีโอ และลิงก์</h3>' + (w ? '<div class="files mb" id="e-files"></div><div id="e-drop"></div>' : '<div class="note info">บันทึกร่างก่อน แล้วจึงแนบไฟล์ได้ (ระบบสร้างโฟลเดอร์เก็บไฟล์ของผลงานให้อัตโนมัติ)</div>') + '</div>';
-    h += '<div class="card noprint" style="position:sticky;bottom:12px;z-index:5"><div class="sp"><span class="small muted" id="e-msg">' + (isNew ? 'ยังไม่ได้บันทึก' : 'แก้ไขล่าสุด ' + ago(w.updatedAt)) + '</span><div class="gap"><button class="btn" id="e-save">💾 บันทึก' + (w && w.status === 'REGISTERED' ? '' : 'ร่าง') + '</button>' + (isNew || w.perms.submit ? '<button class="btn pri" id="e-sub">บันทึกและส่งพิจารณา ➜</button>' : '') + '</div></div></div>';
+    h += '<div class="card noprint" style="position:sticky;bottom:12px;z-index:5"><div class="sp"><span class="small muted" id="e-msg">' + (isNew ? 'ยังไม่ได้บันทึก' : 'แก้ไขล่าสุด ' + ago(w.updatedAt)) + '</span><div class="gap"><button class="btn" id="e-save">บันทึก' + (w && w.status === 'REGISTERED' ? '' : 'ร่าง') + '</button>' + (isNew || w.perms.submit ? '<button class="btn pri" id="e-sub">บันทึกและส่งพิจารณา <i class="bi bi-arrow-right"></i></button>' : '') + '</div></div></div>';
     page.innerHTML = h;
     var renderForm = function () {
       var t = S.boot.types.filter(function (x) { return x.code === st.type; })[0];
@@ -118,7 +118,7 @@ function workEditor(page, id) {
     var renderMem = function () {
       $('#e-mem').innerHTML = st.members.map(function (m, i) {
         return '<div class="member"><div class="av">' + (i + 1) + '</div><div class="grow"><div class="b">' + esc(m.name) + (m.ext || !m.emp ? ' <span class="pill">ภายนอก</span>' : '') + '</div><div class="tiny muted">' + esc([m.position, m.unit].filter(Boolean).join(' · ')) + '</div></div>' +
-          '<input type="text" value="' + esc(m.role || '') + '" data-role="' + i + '" style="max-width:150px" placeholder="บทบาท">' + (i ? '<button class="btn sm ghost" data-up="' + i + '" title="เลื่อนขึ้น"' + (i === 1 ? ' disabled' : '') + '>↑</button><button class="btn sm ghost" data-del="' + i + '">✕</button>' : '<span class="pill brand">เจ้าของ</span>') + '</div>';
+          '<input type="text" value="' + esc(m.role || '') + '" data-role="' + i + '" style="max-width:150px" placeholder="บทบาท">' + (i ? '<button class="btn sm ghost" data-up="' + i + '" title="เลื่อนขึ้น"' + (i === 1 ? ' disabled' : '') + '><i class="bi bi-arrow-up"></i></button><button class="btn sm ghost" data-del="' + i + '"><i class="bi bi-x-lg"></i></button>' : '<span class="pill brand">เจ้าของ</span>') + '</div>';
       }).join('');
       $$('[data-role]').forEach(function (x) { x.oninput = function () { st.members[+x.dataset.role].role = x.value; }; });
       $$('[data-del]').forEach(function (x) { x.onclick = function () { st.members.splice(+x.dataset.del, 1); renderMem(); }; });
@@ -178,7 +178,7 @@ function workEditor(page, id) {
 var ACT_NAMES = { SUBMIT: 'ส่งผลงาน', RESUBMIT: 'แก้ไขแล้วส่งใหม่', APPROVE: 'เห็นชอบ', RETURN: 'ส่งคืนแก้ไข', REGISTER: 'ขึ้นทะเบียน', REJECT: 'ไม่รับขึ้นทะเบียน', COMMENT: 'ความเห็น', WITHDRAW: 'ถอนเรื่อง', REOPEN: 'นำกลับมาแก้ไข', ACK: 'รับทราบการเปลี่ยนแปลง',
   RECOMMEND: 'แนะนำเข้ากิจกรรม', ACCEPT: 'ตอบรับคำแนะนำ', DECLINE: 'ไม่ส่ง', APPLY: 'สมัครเข้ากิจกรรม', SENT: 'ส่งเวทีแล้ว', RESULT: 'บันทึกผล', CONFIRM: 'ยืนยันผล', CANCEL: 'ยกเลิก', EDIT: 'แก้ไขหลังขึ้นทะเบียน' };
 function timeline(rows) {
-  if (!rows.length) return emptyBox('🕘', 'ยังไม่มีประวัติ');
+  if (!rows.length) return emptyBox('clock-history', 'ยังไม่มีประวัติ');
   return '<div class="tl">' + rows.map(function (r) {
     var cls = /APPROVE|REGISTER|ACCEPT|CONFIRM|SENT/.test(r.action) ? 'ok' : /RETURN|REJECT|DECLINE|CANCEL/.test(r.action) ? 'bad' : /COMMENT/.test(r.action) ? 'warn' : '';
     return '<div class="e ' + cls + '"><div class="h">' + esc(ACT_NAMES[r.action] || r.action) + (r.stageName && r.stage ? ' · ขั้น' + esc(r.stageName) : '') + '</div><div class="w">' + esc(r.byName) + ' (' + esc(r.byRole) + ') · ' + thDate(r.at, true) + '</div>' + (r.comment ? '<div class="c">' + esc(r.comment) + '</div>' : '') + '</div>';
@@ -202,22 +202,22 @@ ROUTES.work = function (page, args) {
       '<div class="title">' + esc(w.title) + '</div><div class="meta"><span>หน่วยงาน <b>' + esc(w.unitName) + '</b></span><span>เจ้าของ <b>' + esc(w.ownerName) + '</b></span>' + (w.teamSize > 1 ? '<span>ทีม ' + w.teamSize + ' คน</span>' : '') +
       (w.registeredAt ? '<span>ขึ้นทะเบียน ' + thDate(w.registeredAt) + '</span>' : '') + (w.rev ? '<span>revision ' + w.rev + '</span>' : '') + '</div>' + (w.view === 'full' && w.chain ? stepper(w.chain, w.status) : '') + '</div>';
     var btns = [];
-    if (P.edit) btns.push('<a class="btn" href="#/work/' + w.id + '/edit">✏️ แก้ไข</a>');
-    if (P.submit) btns.push('<button class="btn pri" id="w-sub">ส่งพิจารณา ➜</button>');
+    if (P.edit) btns.push('<a class="btn" href="#/work/' + w.id + '/edit"><i class="bi bi-pencil"></i> แก้ไข</a>');
+    if (P.submit) btns.push('<button class="btn pri" id="w-sub">ส่งพิจารณา <i class="bi bi-arrow-right"></i></button>');
     if (P.withdraw) btns.push('<button class="btn warn" id="w-wd">ถอนเรื่อง</button>');
     if (P.reopen) btns.push('<button class="btn" id="w-ro">นำกลับมาแก้ไข</button>');
     if (P.remove) btns.push('<button class="btn bad" id="w-del">ลบร่าง</button>');
-    if (P.ack) btns.push('<button class="btn ok" id="w-ack">✓ รับทราบการเปลี่ยนชื่อ/ประเภท</button>');
-    if (P.recommend) btns.push('<button class="btn pri" id="w-rec">🏆 แนะนำเข้ากิจกรรม</button>');
+    if (P.ack) btns.push('<button class="btn ok" id="w-ack"><i class="bi bi-check-lg"></i> รับทราบการเปลี่ยนชื่อ/ประเภท</button>');
+    if (P.recommend) btns.push('<button class="btn pri" id="w-rec"><i class="bi bi-megaphone"></i> แนะนำเข้ากิจกรรม</button>');
     if (w.status === 'REGISTERED' && w.mine && S.boot.settings.ALLOW_SELF_APPLY !== 'FALSE') btns.push('<button class="btn" id="w-apply">ส่งเข้ากิจกรรม</button>');
-    if (w.view === 'full') btns.push('<button class="btn ghost" id="w-doc">⬇ Word ตามแบบฟอร์ม</button>');
+    if (w.view === 'full') btns.push('<button class="btn ghost" id="w-doc"><i class="bi bi-file-earmark-word"></i> Word ตามแบบฟอร์ม</button>');
     if (btns.length) h += '<div class="gap mt">' + btns.join('') + '</div>';
     h += '</div>';
     if (P.act) {
       var comm = P.act === 'COMM';
-      h += '<div class="card actbox"><h3>⚖️ พิจารณาในฐานะ' + esc(S.boot.stageNames[P.act]) + '</h3><div class="field"><label for="w-cm">ความเห็น/ข้อเสนอแนะ</label><textarea id="w-cm" rows="3" placeholder="' + (comm ? 'ความเห็นของคณะกรรมการ (ถ้ามี)' : 'ความเห็นประกอบการเห็นชอบ หรือสิ่งที่ต้องแก้ไข') + '"></textarea></div><div class="gap">' +
-        (comm ? '<button class="btn ok" data-a="register">✓ รับขึ้นทะเบียน · ออกเลข</button>' : '<button class="btn ok" data-a="approve">✓ เห็นชอบ ส่งต่อ' + esc(S.boot.stageNames[w.chain[w.chain.indexOf(P.act) + 1]] || '') + '</button>') +
-        '<button class="btn bad" data-a="return">↩ ส่งคืนแก้ไข</button>' + (comm ? '<button class="btn ghost" data-a="reject">ไม่รับขึ้นทะเบียน</button>' : '') + '</div></div>';
+      h += '<div class="card actbox"><h3>พิจารณาในฐานะ' + esc(S.boot.stageNames[P.act]) + '</h3><div class="field"><label for="w-cm">ความเห็น/ข้อเสนอแนะ</label><textarea id="w-cm" rows="3" placeholder="' + (comm ? 'ความเห็นของคณะกรรมการ (ถ้ามี)' : 'ความเห็นประกอบการเห็นชอบ หรือสิ่งที่ต้องแก้ไข') + '"></textarea></div><div class="gap">' +
+        (comm ? '<button class="btn ok" data-a="register"><i class="bi bi-patch-check"></i> รับขึ้นทะเบียน · ออกเลข</button>' : '<button class="btn ok" data-a="approve"><i class="bi bi-check-lg"></i> เห็นชอบ ส่งต่อ' + esc(S.boot.stageNames[w.chain[w.chain.indexOf(P.act) + 1]] || '') + '</button>') +
+        '<button class="btn bad" data-a="return"><i class="bi bi-arrow-counterclockwise"></i> ส่งคืนแก้ไข</button>' + (comm ? '<button class="btn ghost" data-a="reject">ไม่รับขึ้นทะเบียน</button>' : '') + '</div></div>';
     }
     if (w.view === 'public') {
       h += '<div class="card"><div class="note info">ท่านเห็นข้อมูลสรุปของผลงานในคลัง · ไฟล์และรายละเอียดเต็มเปิดให้ทีม หัวหน้าหอ ผู้ตรวจการ และคณะกรรมการ</div>' + workContent(w) + '</div>';
@@ -226,12 +226,12 @@ ROUTES.work = function (page, args) {
     var tabs = [['c', 'เนื้อหา'], ['f', 'ไฟล์', w.files.length], ['r', 'การพิจารณา', w.reviews.length], ['v', 'Revision', w.revisions.length], ['e', 'กิจกรรม/ประกวด', w.entries.length]];
     h += '<div class="card"><div class="tabs">' + tabs.map(function (t, i) { return '<button data-t="' + t[0] + '" class="' + (i ? '' : 'on') + '">' + t[1] + (t[2] !== undefined ? '<span class="n">' + t[2] + '</span>' : '') + '</button>'; }).join('') + '</div>' +
       '<div data-p="c">' + workContent(w) + '</div>' +
-      '<div data-p="f" class="hide">' + (w.files.length ? '<div class="files">' + w.files.map(function (f) { return fileCard(f); }).join('') + '</div>' : emptyBox('📎', 'ยังไม่มีไฟล์')) + (P.edit ? '<p class="mt"><a href="#/work/' + w.id + '/edit">+ เพิ่ม/นำออกไฟล์</a></p>' : '') + '</div>' +
+      '<div data-p="f" class="hide">' + (w.files.length ? '<div class="files">' + w.files.map(function (f) { return fileCard(f); }).join('') + '</div>' : emptyBox('paperclip', 'ยังไม่มีไฟล์')) + (P.edit ? '<p class="mt"><a href="#/work/' + w.id + '/edit">+ เพิ่ม/นำออกไฟล์</a></p>' : '') + '</div>' +
       '<div data-p="r" class="hide">' + timeline(w.reviews) + (P.comment ? '<div class="field mt"><label>เพิ่มความเห็น</label><textarea id="w-c2" rows="2"></textarea></div><button class="btn sm" id="w-c2b">ส่งความเห็น</button>' : '') + '</div>' +
       '<div data-p="v" class="hide"><p class="small muted">ระบบเก็บทุก revision ไว้เพื่อการทบทวนคุณภาพ (QC) · เลือก 2 ฉบับเพื่อเปรียบเทียบ</p><div class="tbl-wrap"><table class="tbl cards"><thead><tr><th></th><th>rev</th><th>เหตุการณ์</th><th>ชื่อผลงาน ณ ขณะนั้น</th><th>หัวข้อที่เปลี่ยน</th><th>โดย</th><th>เมื่อ</th></tr></thead><tbody>' +
       w.revisions.map(function (r) { return '<tr><td><input type="checkbox" data-rv="' + r.rev + '"></td><td data-l="rev"><b>' + r.rev + '</b></td><td data-l="เหตุการณ์">' + esc(ACT_NAMES[r.action] || r.action) + '</td><td data-l="ชื่อ">' + esc(r.title) + '</td><td data-l="เปลี่ยน" class="small">' + esc(r.changed) + (r.note ? '<div class="tiny muted">' + esc(r.note) + '</div>' : '') + '</td><td data-l="โดย">' + esc(r.byName) + '</td><td data-l="เมื่อ" class="nowrap">' + thDate(r.at, true) + '</td></tr>'; }).join('') +
       '</tbody></table></div>' + (w.revisions.length > 1 ? '<button class="btn sm mt" id="w-cmp">เปรียบเทียบ 2 ฉบับที่เลือก</button>' : '') + '</div>' +
-      '<div data-p="e" class="hide">' + (w.entries.length ? '<div class="list">' + w.entries.map(function (e) { return '<div class="item" onclick="go(\'entry/' + e.id + '\')"><div class="grow"><div class="t">' + esc(e.eventName) + '</div><div class="m">' + stPill(e.status, e.statusName) + (e.result ? '<span class="pill ' + (/รางวัล|ผ่าน|ได้นำเสนอ/.test(e.result) ? 'ok' : '') + '">' + esc(e.result) + '</span>' : '') + (e.recBy ? '<span>แนะนำโดย ' + esc(e.recBy) + '</span>' : '') + '</div></div></div>'; }).join('') + '</div>' : emptyBox('🏆', 'ยังไม่ได้ส่งเข้ากิจกรรมใด')) + '</div></div>';
+      '<div data-p="e" class="hide">' + (w.entries.length ? '<div class="list">' + w.entries.map(function (e) { return '<div class="item" onclick="go(\'entry/' + e.id + '\')"><div class="grow"><div class="t">' + esc(e.eventName) + '</div><div class="m">' + stPill(e.status, e.statusName) + (e.result ? '<span class="pill ' + (/รางวัล|ผ่าน|ได้นำเสนอ/.test(e.result) ? 'ok' : '') + '">' + esc(e.result) + '</span>' : '') + (e.recBy ? '<span>แนะนำโดย ' + esc(e.recBy) + '</span>' : '') + '</div></div></div>'; }).join('') + '</div>' : emptyBox('award', 'ยังไม่ได้ส่งเข้ากิจกรรมใด')) + '</div></div>';
     page.innerHTML = h;
     bindDownloads(page);
     $$('.tabs button', page).forEach(function (b) { b.onclick = function () { $$('.tabs button', page).forEach(function (x) { x.classList.toggle('on', x === b); }); $$('[data-p]', page).forEach(function (p) { p.classList.toggle('hide', p.dataset.p !== b.dataset.t); }); }; });
@@ -283,8 +283,8 @@ ROUTES.inbox = function (page, args) {
     var h = pageHead('รายการรอพิจารณา', 'รายการที่อยู่ในขั้นของท่าน · ' + esc(u.roleLabel), '<a class="btn" href="#/works/manage">ผลงานทั้งหมดในความรับผิดชอบ</a>') +
       '<div class="tabs">' + tabs.map(function (t) { return '<button class="' + (t[0] === tab ? 'on' : '') + '" data-t="' + t[0] + '">' + t[1] + '<span class="n">' + t[2] + '</span></button>'; }).join('') + '</div><div class="card">';
     var list = { w: d.works, a: d.ack }[tab];
-    if (tab === 'w' || tab === 'a') h += list.length ? '<div class="list">' + list.map(function (w) { return workItem(w).replace('<div class="m">', '<div class="m"><span>' + esc(w.ownerName) + '</span>'); }).join('') + '</div>' : emptyBox('✅', 'ไม่มีรายการค้าง');
-    else { var es = tab === 'e' ? d.entries : d.unconfirmed; h += es.length ? '<div class="list">' + es.map(function (e) { return '<div class="item" onclick="go(\'entry/' + e.id + '\')"><div class="grow"><div class="t">' + esc(e.title) + '</div><div class="m">🏆 ' + esc(e.eventName) + ' ' + stPill(e.status, e.statusName) + '<span>' + esc(e.unitName) + '</span><span>' + esc(e.ownerName) + '</span>' + (e.result ? '<span class="pill ok">' + esc(e.result) + '</span>' : '') + '</div></div></div>'; }).join('') + '</div>' : emptyBox('✅', 'ไม่มีรายการค้าง'); }
+    if (tab === 'w' || tab === 'a') h += list.length ? '<div class="list">' + list.map(function (w) { return workItem(w).replace('<div class="m">', '<div class="m"><span>' + esc(w.ownerName) + '</span>'); }).join('') + '</div>' : emptyBox('check2-circle', 'ไม่มีรายการค้าง');
+    else { var es = tab === 'e' ? d.entries : d.unconfirmed; h += es.length ? '<div class="list">' + es.map(function (e) { return '<div class="item" onclick="go(\'entry/' + e.id + '\')"><div class="grow"><div class="t">' + esc(e.title) + '</div><div class="m">' + esc(e.eventName) + ' ' + stPill(e.status, e.statusName) + '<span>' + esc(e.unitName) + '</span><span>' + esc(e.ownerName) + '</span>' + (e.result ? '<span class="pill ok">' + esc(e.result) + '</span>' : '') + '</div></div></div>'; }).join('') + '</div>' : emptyBox('check2-circle', 'ไม่มีรายการค้าง'); }
     page.innerHTML = h + '</div>';
     $$('.tabs button', page).forEach(function (b) { b.onclick = function () { go('inbox/' + b.dataset.t); }; });
     layout('inbox');
@@ -297,13 +297,13 @@ ROUTES.library = function (page) {
   page.innerHTML = pageHead('คลังผลงานวิชาการ', 'ผลงานที่ขึ้นทะเบียนแล้วของฝ่ายการพยาบาล' + (u.isComm ? ' · เลือกหลายเรื่องเพื่อแนะนำเข้ากิจกรรมได้' : ''), '') +
     '<div class="card mb"><div class="grid g4"><div class="field"><label>ปีงบ (ทะเบียน)</label><select id="lb-fy"><option value="">ทุกปี</option>' + fyOpts(q.fy) + '</select></div><div class="field"><label>ประเภท</label><select id="lb-ty">' + selectOpts(S.boot.types.map(function (t) { return { v: t.code, l: t.name }; }), q.type, 'ทุกประเภท') + '</select></div>' +
     '<div class="field"><label>สาย</label><select id="lb-ln">' + selectOpts(S.boot.lines.map(function (l) { return { v: l.id, l: l.name }; }), q.lineId, 'ทุกสาย') + '</select></div><div class="field"><label>หน่วยงาน</label><select id="lb-un">' + selectOpts(S.boot.units.map(function (x) { return { v: x.id, l: x.name }; }), q.unitId, 'ทุกหน่วยงาน') + '</select></div></div>' +
-    '<div class="gap"><input id="lb-q" type="search" class="grow" placeholder="🔎 ค้นหาชื่อผลงาน เลขทะเบียน คำสำคัญ เจ้าของ" value="' + esc(q.q) + '"><button class="btn pri" id="lb-go">ค้นหา</button></div></div>' +
-    (u.isComm ? '<div class="card mb hide" id="lb-bar" style="position:sticky;top:8px;z-index:6"><div class="sp"><b id="lb-n"></b><div class="gap"><button class="btn ghost sm" id="lb-clr">ล้าง</button><button class="btn pri" id="lb-rec">🏆 แนะนำเข้ากิจกรรม</button></div></div></div>' : '') + '<div id="lb-res">' + loading() + '</div>';
+    '<div class="gap"><input id="lb-q" type="search" class="grow" placeholder="ค้นหาชื่อผลงาน เลขทะเบียน คำสำคัญ เจ้าของ" value="' + esc(q.q) + '"><button class="btn pri" id="lb-go">ค้นหา</button></div></div>' +
+    (u.isComm ? '<div class="card mb hide" id="lb-bar" style="position:sticky;top:8px;z-index:6"><div class="sp"><b id="lb-n"></b><div class="gap"><button class="btn ghost sm" id="lb-clr">ล้าง</button><button class="btn pri" id="lb-rec"><i class="bi bi-megaphone"></i> แนะนำเข้ากิจกรรม</button></div></div></div>' : '') + '<div id="lb-res">' + loading() + '</div>';
   var run = function () {
     q = { fy: $('#lb-fy').value, type: $('#lb-ty').value, unitId: $('#lb-un').value, lineId: $('#lb-ln').value, q: $('#lb-q').value.trim() }; S.cache.libq = q;
     $('#lb-res').innerHTML = loading();
     api('worksList', Object.assign({ scope: 'library' }, q)).then(function (d) {
-      if (!d.rows.length) { $('#lb-res').innerHTML = '<div class="card">' + emptyBox('📚', 'ไม่พบผลงานตามเงื่อนไข') + '</div>'; return; }
+      if (!d.rows.length) { $('#lb-res').innerHTML = '<div class="card">' + emptyBox('collection', 'ไม่พบผลงานตามเงื่อนไข') + '</div>'; return; }
       $('#lb-res').innerHTML = '<p class="small muted">พบ ' + d.rows.length + ' เรื่อง</p><div class="tbl-wrap"><table class="tbl cards"><thead><tr>' + (u.isComm ? '<th><input type="checkbox" id="lb-all"></th>' : '') + '<th>เลขทะเบียน</th><th>ชื่อผลงาน</th><th>ประเภท</th><th>หน่วยงาน</th><th>เจ้าของ</th><th>ขึ้นทะเบียน</th></tr></thead><tbody>' +
         d.rows.map(function (w) { return '<tr class="click" data-id="' + w.id + '">' + (u.isComm ? '<td><input type="checkbox" data-s="' + w.id + '"' + (sel[w.id] ? ' checked' : '') + '></td>' : '') + '<td data-l="เลข">' + regno(w) + '</td><td data-l="ชื่อ"><b>' + esc(w.title) + '</b>' + (w.summary ? '<div class="tiny muted">' + esc(w.summary.slice(0, 140)) + '</div>' : '') + '</td><td data-l="ประเภท"><span class="typechip">' + esc(w.typeName) + '</span></td><td data-l="หน่วยงาน" class="small">' + esc(w.unitName) + '</td><td data-l="เจ้าของ" class="small">' + esc(w.ownerName) + '</td><td data-l="วันที่" class="small nowrap">' + thDate(w.registeredAt) + '</td></tr>'; }).join('') + '</tbody></table></div>';
       $$('tr.click', page).forEach(function (tr) { tr.onclick = function (e) { if (e.target.tagName === 'INPUT') return; go('work/' + tr.dataset.id); }; });
@@ -344,7 +344,7 @@ function applyModal(w) {
 function docMenu(w) {
   var t = S.boot.types.filter(function (x) { return x.code === w.type; })[0];
   modal('ดาวน์โหลด Word ตามแบบฟอร์ม', '<div class="list">' +
-    (t.form === 'RES' ? '<div class="item" data-d="RES"><div class="grow"><div class="t">📄 แบบฟอร์มส่งผลงานวิจัย (HA National Forum)</div><div class="m">10 หัวข้อ · TH Sarabun New 16 · ขอบตามเกณฑ์</div></div></div>' : '<div class="item" data-d="HA"><div class="grow"><div class="t">📄 แบบฟอร์มส่งผลงาน 12 หัวข้อ (CQI/R2R/Innovation/KM)</div><div class="m">บทคัดย่อตามแนวทาง HA · TH Sarabun New 16 · ขอบ 1 นิ้ว</div></div></div>') +
-    '<div class="item" data-d="QMR"><div class="grow"><div class="t">📄 แบบลงทะเบียนกิจกรรมพัฒนาคุณภาพ (PDCA) FM-QMR-027</div><div class="m">ข้อมูลหน่วยงาน ปัญหา ดัชนีชี้วัด ทีม ระยะเวลา · ผลงาน 3 ปีย้อนหลังจากคลัง</div></div></div></div><p class="tiny muted">ไฟล์สร้างในเครื่องของท่าน (ไม่ใช้พื้นที่ระบบ) · เปิดแก้ใน Word แล้ว Save as PDF ได้</p>', [{ label: 'ปิด' }]);
+    (t.form === 'RES' ? '<div class="item" data-d="RES"><div class="grow"><div class="t"><i class="bi bi-file-earmark-word"></i> แบบฟอร์มส่งผลงานวิจัย (HA National Forum)</div><div class="m">10 หัวข้อ · TH Sarabun New 16 · ขอบตามเกณฑ์</div></div></div>' : '<div class="item" data-d="HA"><div class="grow"><div class="t"><i class="bi bi-file-earmark-word"></i> แบบฟอร์มส่งผลงาน 12 หัวข้อ (CQI/R2R/Innovation/KM)</div><div class="m">บทคัดย่อตามแนวทาง HA · TH Sarabun New 16 · ขอบ 1 นิ้ว</div></div></div>') +
+    '<div class="item" data-d="QMR"><div class="grow"><div class="t"><i class="bi bi-file-earmark-word"></i> แบบลงทะเบียนกิจกรรมพัฒนาคุณภาพ (PDCA) FM-QMR-027</div><div class="m">ข้อมูลหน่วยงาน ปัญหา ดัชนีชี้วัด ทีม ระยะเวลา · ผลงาน 3 ปีย้อนหลังจากคลัง</div></div></div></div><p class="tiny muted">ไฟล์สร้างในเครื่องของท่าน (ไม่ใช้พื้นที่ระบบ) · เปิดแก้ใน Word แล้ว Save as PDF ได้</p>', [{ label: 'ปิด' }]);
   $$('[data-d]').forEach(function (x) { x.onclick = function () { buildDocx(w, x.dataset.d).catch(function (e) { toast(e.message, 'bad'); }); }; });
 }

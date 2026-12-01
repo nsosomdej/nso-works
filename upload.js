@@ -88,8 +88,8 @@ function uploadFiles(list, target, box) {
               return toB64(file).then(function (b64) { meta.b64 = b64; return api('uploadSmall', meta); }).then(function (x) { return x.file; });
             });
         });
-      }).then(function (f) { pct('✓ เสร็จ', 1); row.style.color = 'var(--ok)'; done.push(f); setTimeout(function () { row.remove(); }, 2500); })
-        .catch(function (e) { pct('✗', 0); row.style.color = 'var(--bad)'; $('.pct', row).textContent = '✗ ' + e.message; toast(e.message, 'bad'); });
+      }).then(function (f) { pct('เสร็จ', 1); row.style.color = 'var(--ok)'; done.push(f); setTimeout(function () { row.remove(); }, 2500); })
+        .catch(function (e) { pct('ไม่สำเร็จ', 0); row.style.color = 'var(--bad)'; $('.pct', row).textContent = e.message; toast(e.message, 'bad'); });
     });
   });
   return seq.then(function () { return done; });
@@ -97,8 +97,8 @@ function uploadFiles(list, target, box) {
 /** กล่องลากวาง + ปุ่มเลือกไฟล์ + วางลิงก์ · onAdded(files) เรียกหลังอัปโหลดเสร็จ */
 function dropZone(el, target, onAdded, opt) {
   opt = opt || {};
-  el.innerHTML = '<div class="drop"><div style="font-size:1.6rem">⬆️</div><b>ลากไฟล์มาวาง</b> หรือ <b>แตะเพื่อเลือกไฟล์</b><div class="tiny mt0">เอกสาร ≤ ' + maxMb('doc') + ' MB · ภาพ (ย่ออัตโนมัติ) · เสียง ≤ ' + maxMb('audio') + ' MB · วิดีโอ ≤ ' + maxMb('video') + ' MB</div>' +
-    '<input type="file" multiple class="hide" ' + (opt.accept ? 'accept="' + opt.accept + '"' : '') + '></div><div class="gap mt"><button class="btn sm" type="button" data-link>🔗 วางลิงก์ (YouTube / Google Drive / เว็บระบบ / Canva)</button></div><div class="upq"></div>';
+  el.innerHTML = '<div class="drop"><i class="bi bi-cloud-arrow-up drop-ic"></i><b>ลากไฟล์มาวาง</b> หรือ <b>แตะเพื่อเลือกไฟล์</b><div class="tiny mt0">เอกสาร ≤ ' + maxMb('doc') + ' MB · ภาพ (ย่ออัตโนมัติ) · เสียง ≤ ' + maxMb('audio') + ' MB · วิดีโอ ≤ ' + maxMb('video') + ' MB</div>' +
+    '<input type="file" multiple class="hide" ' + (opt.accept ? 'accept="' + opt.accept + '"' : '') + '></div><div class="gap mt"><button class="btn sm" type="button" data-link><i class="bi bi-link-45deg"></i> วางลิงก์ (YouTube / Google Drive / เว็บระบบ / Canva)</button></div><div class="upq"></div>';
   var d = $('.drop', el), inp = $('input', el), q = $('.upq', el);
   var run = function (files) { if (!files.length) return; uploadFiles(files, target, q).then(function (ok) { if (ok.length) onAdded(ok); }); };
   d.onclick = function () { inp.click(); };
@@ -116,12 +116,12 @@ function dropZone(el, target, onAdded, opt) {
 /** การ์ดไฟล์ */
 function fileCard(f, opt) {
   opt = opt || {};
-  var ic = f.thumb ? '<img src="' + esc(f.thumb) + '" alt="" loading="lazy" onerror="this.replaceWith(document.createTextNode(\'🖼️\'))">' : icon(f.kind);
+  var ic = f.thumb ? '<img src="' + esc(f.thumb) + '" alt="" loading="lazy" onerror="this.outerHTML=\'<i class=&quot;bi bi-image&quot;></i>\'">' : icon(f.kind);
   var href = f.kind === 'link' ? f.url : (f.url || '');
   return '<div class="file" data-fid="' + esc(f.id) + '"><div class="fi">' + ic + '</div><div class="grow"><div class="fn" title="' + esc(f.name) + '">' + (href ? '<a href="' + esc(href) + '" target="_blank" rel="noopener">' + esc(f.name) + '</a>' : esc(f.name)) + '</div>' +
     '<div class="fm">' + esc(f.kindName || f.kind) + (f.size ? ' · ' + fsize(f.size) : '') + (f.rev ? ' · rev ' + f.rev : ' · ใหม่') + '</div></div>' +
-    (f.kind !== 'link' && !f.url ? '<button class="btn sm ghost" data-dl="' + esc(f.id) + '" title="ดาวน์โหลด">⬇</button>' : (f.dl ? '<a class="btn sm ghost" href="' + esc(f.dl) + '" title="ดาวน์โหลด">⬇</a>' : '')) +
-    (opt.remove ? '<button class="btn sm ghost" data-rm="' + esc(f.id) + '" title="นำออก">✕</button>' : '') + '</div>';
+    (f.kind !== 'link' && !f.url ? '<button class="btn sm ghost" data-dl="' + esc(f.id) + '" title="ดาวน์โหลด"><i class="bi bi-download"></i></button>' : (f.dl ? '<a class="btn sm ghost" href="' + esc(f.dl) + '" title="ดาวน์โหลด"><i class="bi bi-download"></i></a>' : '')) +
+    (opt.remove ? '<button class="btn sm ghost" data-rm="' + esc(f.id) + '" title="นำออก"><i class="bi bi-x-lg"></i></button>' : '') + '</div>';
 }
 /** ผูกปุ่มดาวน์โหลดผ่านระบบ (โหมด private) */
 function bindDownloads(root) {

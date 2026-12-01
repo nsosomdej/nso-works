@@ -24,7 +24,8 @@ var ST_CLS = { DRAFT: '', PENDING_HEAD: 'warn', PENDING_SUP: 'warn', PENDING_COM
   RECOMMENDED: 'info', DECLINED: '', PREPARING: 'brand', APPROVED: 'ok', SENT: 'ok', CANCELLED: '' };
 function stPill(st, name) { return '<span class="pill ' + (ST_CLS[st] || '') + '">' + esc(name || (S.boot.wstatus[st] || S.boot.estatus[st] || st)) + '</span>'; }
 function regno(w) { return w.regNo ? '<span class="regno">' + esc(w.regNo) + '</span>' : '<span class="tiny muted">' + esc(w.id) + '</span>'; }
-function icon(n) { return { home: '🏠', works: '📁', new: '➕', inbox: '📥', library: '📚', events: '🏆', reports: '📊', admin: '⚙️', me: '👤', file: '📄', doc: '📄', img: '🖼️', video: '🎬', audio: '🎧', link: '🔗', other: '📦' }[n] || '•'; }
+var ICONS = { home: 'grid-1x2', works: 'folder2', new: 'plus-circle', inbox: 'inboxes', library: 'collection', events: 'award', reports: 'bar-chart-line', admin: 'gear', me: 'person-circle', file: 'file-earmark', doc: 'file-earmark-text', pdf: 'file-earmark-pdf', img: 'image', image: 'image', video: 'camera-video', audio: 'music-note-beamed', link: 'link-45deg', other: 'file-earmark' };
+function icon(n) { return '<i class="bi bi-' + (ICONS[n] || n || 'dot') + '"></i>'; }
 
 /* ---------- API ---------- */
 function api(action, payload, opt) {
@@ -40,7 +41,7 @@ function api(action, payload, opt) {
 }
 /** เรียก API พร้อมปุ่มหมุน + แจ้งผิดพลาด */
 function act(btn, action, payload, okMsg) {
-  if (btn) { btn.disabled = true; btn.dataset.t = btn.innerHTML; btn.innerHTML = '<span class="spin" style="width:16px;height:16px;border-width:2px;margin:0"></span> กำลังบันทึก…'; }
+  if (btn) { btn.disabled = true; btn.dataset.t = btn.innerHTML; btn.innerHTML = '<span class="spin sm"></span> ' + (btn.id === 'l-go' ? 'กำลังตรวจสอบ…' : 'กำลังบันทึก…'); }
   return api(action, payload).then(function (d) { if (okMsg) toast(okMsg, 'ok'); return d; })
     .catch(function (e) { toast(e.message, 'bad'); throw e; })
     .finally(function () { if (btn) { btn.disabled = false; btn.innerHTML = btn.dataset.t; } });
@@ -85,7 +86,7 @@ function promptBox(title, label, opt) {
   });
 }
 function loading() { return '<div class="loading"><div class="spin"></div></div>'; }
-function emptyBox(icon, text, extra) { return '<div class="empty"><div class="i">' + icon + '</div><p>' + text + '</p>' + (extra || '') + '</div>'; }
+function emptyBox(ic, text, extra) { return '<div class="empty"><div class="i"><i class="bi bi-' + (ic || 'inbox') + '"></i></div><p>' + text + '</p>' + (extra || '') + '</div>'; }
 function stepper(chain, status, doneLabel) {
   var all = ['SUBMIT'].concat(chain).concat(['DONE']), names = { SUBMIT: 'ส่ง', HEAD: 'หัวหน้าหอ', SUP: 'ผู้ตรวจการ', COMM: 'กรรมการ', DONE: 'ขึ้นทะเบียน' };
   var m = /^(PENDING|RET)_(\w+)$/.exec(status || ''), curIdx = status === 'REGISTERED' || status === 'APPROVED' || status === 'SENT' ? all.length - 1 : m ? all.indexOf(m[2]) : 0;
@@ -93,7 +94,7 @@ function stepper(chain, status, doneLabel) {
   return '<div class="stepper">' + all.map(function (s, i) {
     var cls = i < curIdx || (i === curIdx && /REGISTERED|APPROVED|SENT/.test(status)) ? 'done' : i === curIdx ? (m && m[1] === 'RET' ? 'ret' : 'cur') : '';
     if (/DRAFT|PREPARING|RECOMMENDED|WITHDRAWN/.test(status)) cls = i === 0 ? 'cur' : '';
-    return (i ? '<div class="bar ' + (i <= curIdx && cls !== '' ? 'done' : '') + '"></div>' : '') + '<div class="step ' + cls + '"><span class="dot">' + (cls === 'done' ? '✓' : cls === 'ret' ? '!' : i + 1) + '</span>' + names[s] + '</div>';
+    return (i ? '<div class="bar ' + (i <= curIdx && cls !== '' ? 'done' : '') + '"></div>' : '') + '<div class="step ' + cls + '"><span class="dot">' + (cls === 'done' ? '<i class="bi bi-check-lg"></i>' : cls === 'ret' ? '<i class="bi bi-arrow-counterclockwise"></i>' : i + 1) + '</span>' + names[s] + '</div>';
   }).join('') + '</div>';
 }
 function selectOpts(list, val, empty) {
@@ -140,17 +141,22 @@ function navItems() {
   a.push(['me', 'ข้อมูลของฉัน', 'me']);
   return a;
 }
+var ROUTE_PARENT = { work: 'works', event: 'events', entry: 'events', compare: 'works' };
+function initials(n) { n = String(n || '').replace(/^(นาย|นางสาว|นาง|น\.ส\.|ดร\.|พว\.|ภก\.|ภญ\.)\s*/, '').trim(); return n ? n.charAt(0) : '?'; }
 function layout(cur) {
   var app = $('#app');
   if (!$('.shell', app)) {
-    app.innerHTML = '<div class="shell"><aside class="side"></aside><div><div class="topbar"><img src="logo-hospital.png" alt=""><b>คลังผลงานวิชาการ ฝ่ายการพยาบาล</b><a href="#/me">👤</a></div><main class="main" id="page"></main></div></div><nav class="bottomnav"></nav>';
+    app.innerHTML = '<div class="shell"><aside class="side"></aside><div class="mainwrap"><header class="topbar"></header><main class="main" id="page"></main></div></div><nav class="bottomnav"></nav>';
   }
-  var u = S.boot.user, items = navItems();
-  $('.side', app).innerHTML = '<div class="logo"><img src="logo-hospital.png" alt=""><div><b>คลังผลงานวิชาการ</b><small>ฝ่ายการพยาบาล · รพ.สมเด็จฯ</small></div></div><nav class="nav">' +
-    items.map(function (i) { return (i[0] === 'admin' ? '<div class="sec">ผู้ดูแล</div>' : '') + '<a href="#/' + i[0] + '" class="' + (cur === i[0] || (cur === 'work' && i[0] === 'works') || (cur === 'event' || cur === 'entry') && i[0] === 'events' ? 'on' : '') + '"><span class="ic">' + icon(i[2]) + '</span>' + i[1] + (i[3] ? '<span class="badge">' + i[3] + '</span>' : '') + '</a>'; }).join('') +
-    '</nav><div class="me"><div class="n">' + esc(u.name) + '</div><div class="r">' + esc(u.roleLabel) + '</div><div class="r">' + esc(u.unitName) + '</div><button class="linkbtn small mt" onclick="logout()">ออกจากระบบ</button></div>';
+  var u = S.boot.user, items = navItems(), on = ROUTE_PARENT[cur] || cur, curItem = items.filter(function (i) { return i[0] === on; })[0];
+  $('.side', app).innerHTML = '<div class="side-brand"><div class="side-logo"><img src="logo-hospital.png" alt=""></div><div class="side-txt"><b>คลังผลงานวิชาการ</b><small>ฝ่ายการพยาบาล</small></div></div><nav class="side-nav">' +
+    items.map(function (i) { return (i[0] === 'library' ? '<div class="side-sec">คลังและกิจกรรม</div>' : i[0] === 'admin' ? '<div class="side-sec">ผู้ดูแลระบบ</div>' : i[0] === 'me' && !u.isAdmin ? '<div class="side-sec">บัญชี</div>' : '') +
+      '<a href="#/' + i[0] + '" class="nav-i' + (on === i[0] ? ' active' : '') + '">' + icon(i[2]) + '<span>' + i[1] + '</span>' + (i[3] ? '<em class="badge">' + i[3] + '</em>' : '') + '</a>'; }).join('') +
+    '</nav><div class="side-user"><div class="avatar">' + esc(initials(u.name)) + '</div><div class="grow"><div class="n">' + esc(u.name) + '</div><div class="r">' + esc(u.roleLabel) + '</div></div><button class="btn-side" onclick="logout()" title="ออกจากระบบ" aria-label="ออกจากระบบ"><i class="bi bi-box-arrow-right"></i></button></div>';
+  $('.topbar', app).innerHTML = '<img class="tb-logo" src="logo-hospital.png" alt=""><div class="tb-title"><small>คลังผลงานวิชาการ ฝ่ายการพยาบาล</small><b>' + (curItem ? curItem[1] : '') + '</b></div>' +
+    '<div class="tb-right"><span class="tb-fy">ปีงบประมาณ ' + esc(S.boot.fy || '') + '</span><a class="tb-user" href="#/me"><span class="avatar sm">' + esc(initials(u.name)) + '</span><span class="tb-un"><b>' + esc(u.name) + '</b><small>' + esc(u.unitName || '') + '</small></span></a></div>';
   var mob = items.filter(function (i) { return /^(home|works|new|inbox|library|events|reports)$/.test(i[0]); }).slice(0, 5);
-  $('.bottomnav').innerHTML = mob.map(function (i) { return '<a href="#/' + i[0] + '" class="' + (cur === i[0] ? 'on' : '') + '"><span class="ic">' + icon(i[2]) + '</span>' + i[1].replace('ลงทะเบียนผลงาน', 'ลงทะเบียน').replace('ผลงานของฉัน', 'ของฉัน').replace('กิจกรรม/ประกวด', 'กิจกรรม').replace('รายงาน & KPI', 'รายงาน') + (i[3] ? '<span class="badge">' + i[3] + '</span>' : '') + '</a>'; }).join('');
+  $('.bottomnav').innerHTML = mob.map(function (i) { return '<a href="#/' + i[0] + '" class="' + (on === i[0] ? 'on' : '') + '">' + icon(i[2]) + '<span>' + i[1].replace('ลงทะเบียนผลงาน', 'ลงทะเบียน').replace('ผลงานของฉัน', 'ของฉัน').replace('กิจกรรม/ประกวด', 'กิจกรรม').replace('รายงาน & KPI', 'รายงาน').replace('คลังผลงาน', 'คลัง') + '</span>' + (i[3] ? '<em class="badge">' + i[3] + '</em>' : '') + '</a>'; }).join('');
 }
 function refreshCounts() {
   if (!S.boot.user.canReview) return;
@@ -164,23 +170,29 @@ function pageHead(title, sub, actions, crumb) {
 function renderLogin(msg) {
   var ret = location.origin + location.pathname;
   var url = CONFIG.HRC_WEB + '#/sso?app=' + encodeURIComponent(CONFIG.HRC_APP_ID) + '&ret=' + encodeURIComponent(ret);
-  $('#app').innerHTML = '<div class="login"><section class="hero"><div><div class="brandrow"><img src="logo-hospital.png" alt=""><span>ฝ่ายการพยาบาล<br><small style="opacity:.8;font-weight:400">โรงพยาบาลสมเด็จพระบรมราชเทวี ณ ศรีราชา</small></span></div>' +
-    '<h1>ระบบคลังผลงานวิชาการ<br>ฝ่ายการพยาบาล</h1><p class="lead">ลงทะเบียนแนวคิดผลงาน รับรองตามสายงาน ขึ้นทะเบียนเข้าคลังของฝ่าย และส่งเสริมให้ผลงานได้ไปนำเสนอ/ประกวดในทุกเวที</p>' +
-    '<div class="steps"><div><b>1</b>ลงทะเบียนผลงาน แนบไฟล์ ภาพ วิดีโอ หรือลิงก์</div><div><b>2</b>หัวหน้าหอ → ผู้ตรวจการ → คณะกรรมการ รับรอง</div><div><b>3</b>ได้เลขทะเบียน เก็บเข้าคลังของฝ่าย</div><div><b>4</b>ได้รับคำแนะนำให้ส่งประกวด/นำเสนอ ทางอีเมล</div></div></div>' +
-    '<div class="tiny" style="opacity:.7;position:relative;z-index:1">' + esc(CONFIG.BUILD) + '</div></section>' +
-    '<section class="pane"><div class="box"><h2>เข้าสู่ระบบ</h2><p class="muted small">ใช้รหัสบุคลากรและรหัสผ่านเดียวกับ SOMDEJ HR Connect</p>' +
+  var d = new Date(), fy = d.getFullYear() + 543 + (d.getMonth() >= 9 ? 1 : 0);
+  var feats = [['journal-richtext', 'ลงทะเบียนผลงาน แนบไฟล์ ภาพ วิดีโอ หรือลิงก์'], ['diagram-3', 'รับรองตามสายงาน หัวหน้าหอ ผู้ตรวจการ คณะกรรมการ'], ['patch-check', 'ออกเลขทะเบียนและเก็บเข้าคลังของฝ่าย'], ['megaphone', 'แนะนำผลงานเข้าประกวดและนำเสนอทางอีเมล']];
+  $('#app').innerHTML = '<div class="lgn"><div class="lg-bg"><i class="b1"></i><i class="b2"></i><i class="b3"></i></div><div class="lg-grid"></div><div class="lg-wrap"><div class="lg-card">' +
+    '<section class="lg-art" aria-hidden="true"><div class="lg-aurora"></div><div class="lg-ring"></div>' +
+    '<div class="lg-brand"><div class="lg-logo"><img src="logo-hospital.png" alt=""></div><div><b>ฝ่ายการพยาบาล</b><span>โรงพยาบาลสมเด็จพระบรมราชเทวี ณ ศรีราชา</span></div></div>' +
+    '<div class="lg-hero"><div class="lg-kicker"><span class="dot"></span>NSO-Works · ปีงบประมาณ ' + fy + '</div><h1>ระบบคลังผลงานวิชาการ<br><em>ฝ่ายการพยาบาล</em></h1>' +
+    '<ul class="lg-feats">' + feats.map(function (f, i) { return '<li style="--i:' + i + '"><i class="bi bi-' + f[0] + '"></i><span>' + f[1] + '</span></li>'; }).join('') + '</ul></div>' +
+    '<div class="lg-foot">เวอร์ชัน ' + esc(CONFIG.BUILD) + '</div></section>' +
+    '<section class="lg-form"><div class="lg-mlogo"><div class="lg-logo"><img src="logo-hospital.png" alt=""></div><div><b>คลังผลงานวิชาการ</b><small>ฝ่ายการพยาบาล · รพ.สมเด็จฯ</small></div></div>' +
+    '<h2 class="lg-title">เข้าสู่ระบบ</h2><p class="lg-sub">ใช้รหัสบุคลากรและรหัสผ่านเดียวกับ SOMDEJ HR Connect</p>' +
     (msg ? '<div class="note bad">' + esc(msg) + '</div>' : '') +
-    '<a class="hrc-btn" href="' + esc(url) + '"><span>+</span>เข้าสู่ระบบด้วย SOMDEJ HR Connect</a><div class="or">หรือพิมพ์รหัส</div>' +
-    '<form id="lf"><div class="field"><label for="l-emp">รหัสบุคลากร</label><input id="l-emp" type="text" inputmode="numeric" autocomplete="username" placeholder="เช่น 5660101"></div>' +
-    '<div class="field"><label for="l-pw" id="l-pwl">รหัสผ่าน HR Connect</label><input id="l-pw" type="password" autocomplete="current-password"></div>' +
-    '<button class="btn pri block" id="l-go" type="submit">เข้าสู่ระบบ</button></form>' +
-    '<p class="small muted mt">ลืมรหัสผ่าน/ยังไม่เคยตั้ง → <a href="' + esc(CONFIG.HRC_WEB) + '" target="_blank" rel="noopener">เปิด HR Connect</a></p>' +
-    '<p class="tiny mt"><label><input type="checkbox" id="l-setup"> ผู้ดูแลระบบ: เข้าด้วยรหัสติดตั้ง</label></p></div></section></div>';
+    '<form id="lf" autocomplete="on"><div class="fl"><i class="bi bi-person fl-ic"></i><input class="fl-in" id="l-emp" type="text" inputmode="numeric" autocomplete="username" placeholder=" "><label for="l-emp">รหัสบุคลากร</label></div>' +
+    '<div class="fl"><i class="bi bi-lock fl-ic"></i><input class="fl-in" id="l-pw" type="password" autocomplete="current-password" placeholder=" "><label for="l-pw" id="l-pwl">รหัสผ่าน HR Connect</label><button type="button" class="fl-eye" id="l-eye" aria-label="แสดงรหัสผ่าน"><i class="bi bi-eye"></i></button></div>' +
+    '<div class="lg-row"><label class="lg-switch"><input type="checkbox" id="l-setup"><span class="sw"></span>ผู้ดูแลระบบ: ใช้รหัสติดตั้ง</label><a href="' + esc(CONFIG.HRC_WEB) + '" target="_blank" rel="noopener">ลืมรหัสผ่าน?</a></div>' +
+    '<button class="lg-btn" id="l-go" type="submit">เข้าสู่ระบบ <i class="bi bi-arrow-right"></i></button></form>' +
+    '<div class="or">หรือ</div><a class="hrc-btn" href="' + esc(url) + '"><img src="logo-hospital.png" alt="">เข้าผ่านหน้า SOMDEJ HR Connect</a>' +
+    '<p class="lg-hint">บุคลากรฝ่ายการพยาบาลทุกคนเข้าใช้ได้ · ผู้ดูแลระบบจากหน่วยงานอื่นต้องได้รับสิทธิ์ก่อน</p></section></div></div></div>';
   $('#l-setup').onchange = function () { $('#l-pwl').textContent = this.checked ? 'รหัสติดตั้ง (SETUP_PASS)' : 'รหัสผ่าน HR Connect'; };
+  $('#l-eye').onclick = function () { var p = $('#l-pw'), show = p.type === 'password'; p.type = show ? 'text' : 'password'; this.classList.toggle('on', show); this.innerHTML = '<i class="bi bi-eye' + (show ? '-slash' : '') + '"></i>'; };
   $('#lf').onsubmit = function (e) {
     e.preventDefault();
     var emp = $('#l-emp').value.trim(), pw = $('#l-pw').value;
-    if (!emp || !pw) return toast('กรุณากรอกรหัสบุคลากรและรหัสผ่าน', 'bad');
+    if (!emp || !pw) { $('.lg-card').classList.remove('shake'); void $('.lg-card').offsetWidth; $('.lg-card').classList.add('shake'); return toast('กรุณากรอกรหัสบุคลากรและรหัสผ่าน', 'bad'); }
     act($('#l-go'), $('#l-setup').checked ? 'loginSetup' : 'loginHrc', { empCode: emp, password: pw }).then(loggedIn).catch(function () { });
   };
 }
