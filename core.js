@@ -23,7 +23,7 @@ function lineName(id) { var l = (S.boot.lines || []).filter(function (x) { retur
 var ST_CLS = { DRAFT: '', PENDING_HEAD: 'warn', PENDING_SUP: 'warn', PENDING_COMM: 'warn', RET_HEAD: 'bad', RET_SUP: 'bad', RET_COMM: 'bad', REGISTERED: 'ok', REJECTED: 'bad', WITHDRAWN: '',
   RECOMMENDED: 'info', DECLINED: '', PREPARING: 'brand', APPROVED: 'ok', SENT: 'ok', CANCELLED: '' };
 function stPill(st, name) { return '<span class="pill ' + (ST_CLS[st] || '') + '">' + esc(name || (S.boot.wstatus[st] || S.boot.estatus[st] || st)) + '</span>'; }
-function regno(w) { return w.regNo ? '<span class="regno">' + esc(w.regNo) + '</span>' : '<span class="tiny muted">' + esc(w.id) + '</span>'; }
+function regno(w) { return (w.regNo ? '<span class="regno">' + esc(w.regNo) + '</span>' : '<span class="tiny muted">' + esc(w.id) + '</span>') + (w.demo || /^DEMO-/.test(w.id || '') ? ' <span class="demo-tag" title="ข้อมูลตัวอย่างสำหรับทดลองใช้ ไม่นับ KPI">ตัวอย่าง</span>' : ''); }
 var ICONS = { home: 'grid-1x2', works: 'folder2', new: 'plus-circle', inbox: 'inboxes', library: 'collection', events: 'award', reports: 'bar-chart-line', admin: 'gear', me: 'person-circle', file: 'file-earmark', doc: 'file-earmark-text', pdf: 'file-earmark-pdf', img: 'image', image: 'image', video: 'camera-video', audio: 'music-note-beamed', link: 'link-45deg', other: 'file-earmark' };
 function icon(n) { return '<i class="bi bi-' + (ICONS[n] || n || 'dot') + '"></i>'; }
 

@@ -1,5 +1,5 @@
 /* admin.js — ตั้งค่าระบบ: ผังหน่วยงาน/สาย · ทะเบียนบุคลากร (นำเข้าไฟล์ HR) · สิทธิ์ · อีเมล · ค่าตั้งค่า · พื้นที่ไฟล์ · ระบบ */
-var ADMIN_TABS = [['org', 'หน่วยงาน & สาย'], ['people', 'บุคลากร'], ['roles', 'สิทธิ์/คณะกรรมการ'], ['mail', 'อีเมล'], ['settings', 'ค่าตั้งค่า'], ['storage', 'พื้นที่ไฟล์'], ['system', 'ระบบ']];
+var ADMIN_TABS = [['org', 'หน่วยงาน & สาย'], ['people', 'บุคลากร'], ['roles', 'สิทธิ์/คณะกรรมการ'], ['mail', 'อีเมล'], ['settings', 'ค่าตั้งค่า'], ['storage', 'พื้นที่ไฟล์'], ['demo', 'ข้อมูลตัวอย่าง'], ['system', 'ระบบ']];
 ROUTES.admin = function (page, args) {
   if (!S.boot.user.isAdmin) { page.innerHTML = '<div class="note bad">เฉพาะผู้ดูแลระบบ</div>'; return; }
   var tab = args[0] || 'org';
@@ -175,3 +175,38 @@ ADMIN.system = function (el) {
   $('#y-sheet').onclick = function () { act(this, 'sheetUrl').then(function (r) { $('#y-links').innerHTML = '<a href="' + esc(r.url) + '" target="_blank"><i class="bi bi-table"></i> Google Sheet ฐานข้อมูล</a><br><a href="' + esc(r.folder) + '" target="_blank"><i class="bi bi-folder2-open"></i> โฟลเดอร์คลังผลงาน</a>'; }).catch(function () { }); };
   $('#y-aud').onclick = function () { act(this, 'auditLog').then(function (r) { $('#y-al').innerHTML = '<div class="tbl-wrap" style="max-height:50vh"><table class="tbl"><tbody>' + r.rows.map(function (a) { return '<tr><td class="nowrap tiny">' + thDate(a.at, true) + '</td><td class="tiny">' + esc(a.emp) + '</td><td class="tiny">' + esc(a.action) + '</td><td class="tiny">' + esc(a.target) + '</td><td class="tiny">' + esc(String(a.detail).slice(0, 120)) + '</td></tr>'; }).join('') + '</tbody></table></div>'; }).catch(function () { }); };
 };
+
+/* ---------- ข้อมูลตัวอย่าง (Demo) ---------- */
+ADMIN.demo = function (el) {
+  api('demoStatus').then(function (d) { demoRender(el, d); }).catch(function (e) { el.innerHTML = '<div class="note bad">' + esc(e.message) + '</div>'; });
+};
+function demoRender(el, d) {
+  var n = d.counts || {};
+  var list = [['INN', 'นวัตกรรม', 'ขึ้นทะเบียนแล้ว · ได้รางวัลในกิจกรรมตัวอย่าง'], ['IT', 'AI / เทคโนโลยีสารสนเทศ', 'ขึ้นทะเบียนแล้ว · ได้รับคำแนะนำให้ส่งประกวด'], ['RES', 'วิจัย', 'ขึ้นทะเบียนแล้ว · กำลังเตรียมไฟล์ส่งประกวด'],
+    ['CQI', 'CQI', 'รอกรรมการ — ลองกด "รับขึ้นทะเบียน"'], ['CNPG', 'CNPG', 'รอผู้ตรวจการ — ลองเห็นชอบ'], ['R2R', 'R2R', 'รอหัวหน้าหอ — ลองเห็นชอบหรือส่งคืน'], ['KM', 'KM', 'ถูกส่งคืนแก้ไข พร้อมความเห็น'], ['STY', 'Storytelling', 'ร่างของท่าน — ลองแก้ไข แนบไฟล์ และส่ง']];
+  el.innerHTML = '<div class="grid g-side"><div>' +
+    '<div class="card"><div class="sp"><h3>ข้อมูลตัวอย่างสำหรับดูและทดลองใช้</h3>' + (d.loaded ? '<span class="pill ok">โหลดแล้ว</span>' : '<span class="pill">ยังไม่มีข้อมูลตัวอย่าง</span>') + '</div>' +
+    '<p class="small muted">ผลงานตัวอย่าง 8 เรื่อง ครบทุกประเภท อยู่ในสถานะต่าง ๆ พร้อมกิจกรรมประกวดตัวอย่าง 1 รายการ ให้ทุกคนลองเปิดดู และให้ผู้ดูแลลองพิจารณาได้ครบทุกขั้น</p>' +
+    (d.loaded ? '<div class="grid g4 mb"><div class="stat"><div class="k">ผลงานตัวอย่าง</div><div class="v">' + n.works + '</div></div><div class="stat"><div class="k">กิจกรรม / การส่งประกวด</div><div class="v">' + n.events + ' / ' + n.entries + '</div></div><div class="stat"><div class="k">บุคลากรตัวอย่าง</div><div class="v">' + n.people + '</div></div></div>' +
+      '<p class="small">โหลดเมื่อ ' + esc(d.loadedAt || '-') + ' · ผู้พิจารณาของหน่วยตัวอย่าง: <b>' + esc(d.approverName || d.approver || '-') + '</b></p>' : '') +
+    '<div class="tbl-wrap"><table class="tbl"><thead><tr><th>ประเภท</th><th>สถานะในข้อมูลตัวอย่าง</th></tr></thead><tbody>' + list.map(function (x) { return '<tr><td class="nowrap"><span class="typechip">' + x[0] + '</span> ' + esc(x[1]) + '</td><td class="small">' + esc(x[2]) + '</td></tr>'; }).join('') + '</tbody></table></div>' +
+    '<div class="gap mt">' + (d.loaded
+      ? '<a class="btn" href="#/library">เปิดคลังผลงาน</a><a class="btn" href="#/inbox">เปิดรายการรอพิจารณา</a><span class="grow"></span><button class="btn" id="dm-reset"><i class="bi bi-arrow-counterclockwise"></i> รีเซ็ตกลับค่าเริ่มต้น</button><button class="btn bad" id="dm-clear"><i class="bi bi-trash3"></i> ล้างข้อมูลตัวอย่าง</button>'
+      : '<button class="btn pri" id="dm-load"><i class="bi bi-database-add"></i> โหลดข้อมูลตัวอย่าง</button>') + '</div></div></div>' +
+    '<div><div class="card"><h3>การแสดงผล</h3>' +
+    '<label class="swrow"><input type="checkbox" id="dm-show"' + (d.show ? ' checked' : '') + '><span><b>ให้บุคลากรทุกคนเห็น</b><small>ปิด = เห็นเฉพาะผู้ดูแล คณะกรรมการ และผู้ดูรายงาน</small></span></label>' +
+    '<label class="swrow"><input type="checkbox" id="dm-rep"' + (d.inReports ? ' checked' : '') + '><span><b>นับรวมในกราฟหน้ารายงาน</b><small>ไม่รวมใน KPI หน่วยงานและไฟล์ Excel เสมอ</small></span></label></div>' +
+    '<div class="card"><h3>แยกจากข้อมูลจริงอย่างไร</h3><ul class="small" style="margin:0;padding-left:18px;line-height:1.85">' +
+    '<li>อยู่ใน "หอผู้ป่วยตัวอย่าง (Demo)" ซึ่งไม่นับ KPI</li><li>รหัสและเลขทะเบียนขึ้นต้นด้วย DEMO- ไม่ใช้เลขลำดับจริง</li><li>ไม่ส่งอีเมลถึงใครเลย</li><li>ไม่อยู่ในไฟล์ส่งออก Excel</li>' +
+    '<li>ไฟล์ที่ทดลองอัปโหลดเก็บแยกในโฟลเดอร์ 09_ข้อมูลตัวอย่าง_Demo</li><li>กด "ล้างข้อมูลตัวอย่าง" แล้วทุกอย่างหายหมด ข้อมูลจริงไม่ถูกแตะ</li></ul></div></div></div>';
+  var after = function (r, msg) { toast(msg, 'ok'); S.cache = {}; refreshCounts(); demoRender(el, r.status); };
+  if ($('#dm-load')) $('#dm-load').onclick = function () { act(this, 'demoLoad', {}).then(function (r) { after(r, 'โหลดข้อมูลตัวอย่างแล้ว 8 ผลงาน'); }).catch(function () { }); };
+  if ($('#dm-reset')) $('#dm-reset').onclick = function () { var b = this; confirmBox('รีเซ็ตข้อมูลตัวอย่าง', '<p>ข้อมูลตัวอย่างทั้งหมดจะกลับเป็นค่าเริ่มต้น สิ่งที่ทดลองทำไว้ (พิจารณา แก้ไข อัปโหลด) จะหายไป</p><p class="small muted">ข้อมูลจริงไม่ได้รับผลกระทบ</p>', 'รีเซ็ต').then(function (y) { if (y) act(b, 'demoLoad', { reset: true }).then(function (r) { after(r, 'รีเซ็ตข้อมูลตัวอย่างแล้ว'); }).catch(function () { }); }); };
+  if ($('#dm-clear')) $('#dm-clear').onclick = function () { var b = this; confirmBox('ล้างข้อมูลตัวอย่าง', '<p>ลบผลงานตัวอย่าง กิจกรรมตัวอย่าง บุคลากรและหน่วยงานตัวอย่างทั้งหมด รวมถึงไฟล์ที่ทดลองอัปโหลด (ย้ายลงถังขยะของ Google Drive)</p><p class="small muted">ข้อมูลจริงไม่ได้รับผลกระทบ</p>', 'ล้างข้อมูลตัวอย่าง', 'bad').then(function (y) { if (y) act(b, 'demoClear', {}).then(function (r) { after(r, 'ล้างข้อมูลตัวอย่างแล้ว'); }).catch(function () { }); }); };
+  ['dm-show', 'dm-rep'].forEach(function (id) {
+    $('#' + id).onchange = function () {
+      var o = {}; o[id === 'dm-show' ? 'DEMO_SHOW' : 'DEMO_IN_REPORTS'] = this.checked;
+      api('settingsSave', o).then(function (r) { S.boot.settings = r.settings; S.cache = {}; toast('บันทึกแล้ว', 'ok'); }).catch(function (e) { toast(e.message, 'bad'); });
+    };
+  });
+}

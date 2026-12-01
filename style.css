@@ -220,6 +220,13 @@ img { max-width: 100%; }
 .regno { font-family: var(--font-d); font-weight: 600; color: var(--brand-600); background: var(--brand-50); border-radius: 7px; padding: 1px 8px; font-size: .84rem; white-space: nowrap; letter-spacing: .02em; }
 .typechip { font-size: .76rem; background: #f1edf4; border-radius: 6px; padding: 0 7px; color: var(--ink-2); white-space: nowrap; font-weight: 600; line-height: 1.7; }
 
+/* ข้อมูลตัวอย่าง */
+.demo-tag { display: inline-flex; align-items: center; border-radius: 6px; padding: 0 7px; font-size: .72rem; font-weight: 600; line-height: 1.7; white-space: nowrap; color: #8a5a00; background: repeating-linear-gradient(135deg, #fff4dc 0 6px, #ffecc4 6px 12px); border: 1px dashed #e6c27a; }
+.swrow { display: flex; gap: 12px; align-items: flex-start; padding: 10px 0; border-bottom: 1px solid var(--line-2); cursor: pointer; }
+.swrow:last-child { border-bottom: 0; }
+.swrow input { width: 18px; height: 18px; margin-top: 3px; flex: none; }
+.swrow span { display: flex; flex-direction: column; } .swrow small { color: var(--muted); font-size: .8rem; }
+
 /* ---------- ฟอร์ม ---------- */
 .field { display: flex; flex-direction: column; gap: 5px; margin-bottom: 14px; min-width: 0; }
 .field > label, .lbl { font-weight: 500; font-size: .86rem; color: var(--ink-2); }
