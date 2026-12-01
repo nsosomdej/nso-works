@@ -30,9 +30,10 @@ function icon(n) { return '<i class="bi bi-' + (ICONS[n] || n || 'dot') + '"></i
 /* ---------- API ---------- */
 function api(action, payload, opt) {
   opt = opt || {};
+  if (!CONFIG.API_URL || /ใส่รหัส|\/s\/\/exec/.test(CONFIG.API_URL)) return Promise.reject(new Error('ยังไม่ได้ใส่ลิงก์ API ใน config.js (ลิงก์ Web app ของ Apps Script ที่ลงท้าย /exec) กรุณาแจ้งผู้ดูแลระบบ'));
   return fetch(CONFIG.API_URL, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ action: action, token: S.token, payload: payload || {} }) })
     .then(function (r) { if (!r.ok) throw new Error('เชื่อมต่อระบบไม่ได้ (' + r.status + ')'); return r.json(); })
-    .catch(function (e) { if (e instanceof SyntaxError) throw new Error('ระบบตอบกลับผิดรูปแบบ กรุณาลองใหม่'); if (/Failed to fetch|NetworkError|Load failed/.test(e.message)) throw new Error('เชื่อมต่ออินเทอร์เน็ตไม่ได้ กรุณาตรวจสอบสัญญาณแล้วลองใหม่'); throw e; })
+    .catch(function (e) { if (e instanceof SyntaxError) throw new Error('ระบบตอบกลับผิดรูปแบบ กรุณาลองใหม่'); if (/Failed to fetch|NetworkError|Load failed/.test(e.message)) throw new Error('ติดต่อเซิร์ฟเวอร์ไม่ได้ กรุณาตรวจสอบอินเทอร์เน็ต หรือแจ้งผู้ดูแลระบบให้ตรวจลิงก์ API'); throw e; })
     .then(function (d) {
       if (d && d.auth === false) { logout(true); throw new Error(d.error); }
       if (!d || !d.ok) throw new Error((d && d.error) || 'เกิดข้อผิดพลาด');
